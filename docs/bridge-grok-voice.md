@@ -1,33 +1,32 @@
-# bridge-grok-voice.md
+# Bridge Grok Voice 3.0
 
-Extensión del whatsapp-bridge-v2.js con capa de voz usando Grok Voice 3.0.
+Extensión del whatsapp-bridge-v2.js existente con capa de voz.
 
 ## Flujo
 
-1. Baileys recibe `audioMessage` entrante.
+1. Baileys recibe audioMessage del chat.
 2. Descarga el buffer Opus de la nota de voz.
 3. Eagle filtra el voiceprint antes de que cualquier audio toque la API.
-4. Si pasa, el buffer se envía por WebSocket al endpoint realtime de xAI.
-5. El campo `instructions` recibe la descripción de voz de firma-acustica-humana.
-6. `audio.output.speed` se varía entre 0.85 y 1.15, nunca fijo.
-7. La respuesta llega en G.711 y se reenvía como nota de voz Opus al mismo chat.
+4. El buffer pasa al endpoint realtime de xAI (Grok Voice 3.0) con instructions de estilo y audio.output.speed variable entre 0.85 y 1.15.
+5. Recibe G.711 de vuelta.
+6. Lo reenvía como nota de voz con sock.sendMessage tipo audio al mismo chat.
 
 ## Variables de entorno
 
-- `XAI_API_KEY` — clave de xAI, nunca hardcodeada.
-- `ALEPH_AUTH_DIR` — ruta local de la sesión Baileys.
-- `EAGLE_ACCESS_KEY` — filtro de voiceprint previo a la API.
+- XAI_API_KEY: key de xAI, nunca hardcodeada.
+- ALEPH_AUTH_DIR: ruta a la carpeta de sesión Baileys en el home local.
 
 ## Reglas
 
-- Eagle filtra antes. Sin match, el audio muere en silencio.
-- El speed nunca es constante entre respuestas.
-- Las instructions se inyectan por sesión, no globales.
-- Ninguna credencial viaja al repo. Todo vive en el entorno local.
+- Eagle filtra antes de la API. Sin match, silencio.
+- El ARA.md entra como system prompt en la sesión de voz.
+- El speed nunca es fijo entre respuestas.
+- La firma acústica humana (skills/firma-acustica-humana) modula las instructions de estilo.
 
-## Origen
+## Dependencias
 
-Gramática de producción heredada de dj-productor: style box, HPF 160-180 Hz,
-ducking 2-4 dB, una sola voz en el final. Adaptada de cabina a bridge.
+- baileys (ya en el bridge v2)
+- ws (WebSocket para el endpoint realtime)
+- openai (cliente compatible con el endpoint de xAI)
 
 ...
